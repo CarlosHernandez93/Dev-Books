@@ -1,0 +1,46 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection, render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import { SHOW_BUY_BUTTON } from "astro:env/server";
+import BookScore from "../../components/BookScore.astro";
+
+export const getStaticPaths = (async () => {
+  const books = await getCollection("books");
+  return books.map((book) => ({
+    params: { id: book.slug },
+    props: { book },
+  }));
+}) satisfies GetStaticPaths;
+
+const { book } = Astro.props;
+const { data, slug } = book;
+const { title, description, img } = data;
+
+const { Content } = await render(book);
+
+export const prerender = true;
+---
+
+<Layout title={`${title} - Dev Book`}>
+  <div class="flex gap-12">
+    <aside class="flex flex-col items-center gap-4">
+      <img
+        src={img}
+        alt={title}
+        class="rounded w-96 h-auto"
+        transition:name={`img-${slug}`}
+      />
+
+      <BookScore server:defer id={slug} />
+
+      {SHOW_BUY_BUTTON && <a href="">Renderizado</a>}
+    </aside>
+    <main class="max-w-3xl">
+      <h1 class="text-4xl font-bold mb-4">{title}</h1>
+      <div class="prose prose-invert">
+        <Content />
+      </div>
+    </main>
+  </div>
+</Layout>
